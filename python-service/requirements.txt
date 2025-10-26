@@ -1,0 +1,4 @@
+fastapi==0.115.0
+uvicorn==0.30.6
+svgpathtools==1.6.1
+python-multipart==0.0.7

@@ -1,0 +1,256 @@
+#root {
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+  max-width: 1200px;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.eyebrow {
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #8e9aaf;
+  margin-bottom: 0.5rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+}
+
+.lede {
+  color: #a5b4cb;
+  max-width: 50ch;
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.primary,
+.ghost {
+  border-radius: 999px;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.primary {
+  background: linear-gradient(120deg, #7c3aed, #4c1d95);
+  color: #fff;
+}
+
+.ghost {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+}
+
+.primary:disabled,
+.ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primary:hover:not(:disabled),
+.ghost:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.upload input {
+  display: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.panel {
+  background: rgba(15, 18, 46, 0.7);
+  border: 1px solid rgba(124, 58, 237, 0.3);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.preview-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.preview-controls .control-label {
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}
+
+.preview-controls input[type="range"] {
+  width: 160px;
+}
+
+.preview-controls .control-value {
+  width: 56px;
+  text-align: right;
+  font-size: 0.9rem;
+  color: #e2e8f0;
+}
+
+.panel-header button {
+  flex-shrink: 0;
+}
+
+.status {
+  font-size: 1.05rem;
+  color: #e0e7ff;
+}
+
+.error-text {
+  margin: 0;
+  color: #fecdd3;
+  font-size: 0.95rem;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.meta-grid div {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+}
+
+.meta-grid dt {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+  color: #9aa5c9;
+}
+
+.meta-grid dd {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.upload-box {
+  border: 1px dashed rgba(255, 255, 255, 0.4);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.path-list {
+  flex: 1;
+  overflow: auto;
+}
+
+.path-list ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.path-list li {
+  display: flex;
+  justify-content: space-between;
+  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: 0.9rem;
+  padding: 0.5rem 0.75rem;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 0.5rem;
+}
+
+.canvas {
+  flex: 1;
+  background: radial-gradient(circle at top, rgba(124, 58, 237, 0.3), rgba(7, 10, 30, 0.8));
+  border-radius: 1rem;
+  border: 1px solid rgba(124, 58, 237, 0.4);
+  min-height: 340px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+}
+
+.plot-path {
+  fill: none;
+  stroke: #c4b5fd;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation-name: draw-path;
+  animation-fill-mode: forwards;
+  /* Linear timing for constant pen speed */
+  animation-timing-function: linear;
+}
+
+@keyframes draw-path {
+  from {
+    stroke-dashoffset: var(--dash, 100);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .header-actions {
+    width: 100%;
+  }
+
+  .header-actions button,
+  .header-actions .primary {
+    flex: 1;
+    text-align: center;
+  }
+}
