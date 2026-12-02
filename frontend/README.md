@@ -1,19 +1,5 @@
-# Frontend (React + Vite)
+# Plot preview
 
-Client for the Plotter Pre-flight Visualizer. It uploads SVGs, calls the Hono API’s `/api/optimize` route, and animates the optimized stroke sequence returned by the Python `vpype` service.
+The React workspace uploads SVGs to the optimizer and draws its ordered pen route on a canvas. Playback, seeking and stroke stepping use the cumulative distance along that same route. The guide and pen-up overlay are independent of the downloaded SVG.
 
-## Setup
-
-```bash
-npm install
-cp .env.example .env   # optional, defaults to http://localhost:8787
-npm run dev
-```
-
-The only environment variable used is `VITE_API_BASE`, which lets you point the UI at a remote API instead of the local default.
-
-## Key files
-
-- `src/App.tsx` – Upload workflow, status messaging, and SVG animation (staggered `stroke-dashoffset`).
-- `src/App.css` – Neon control panel styling and path animation.
-- `src/index.css` – Global background/typography.
+See the [project README](../README.md) for the launcher, local development setup, controls and API configuration.

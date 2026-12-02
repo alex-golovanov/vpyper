@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="50mm" viewBox="0 0 100 50">
+  <g id="pen1" stroke="#15443b" fill="none" stroke-width="0.5">
+    <polyline points="4,12 8,5 12,12"/>
+    <line x1="80" y1="12" x2="95" y2="12"/>
+    <polygon points="15,12 19,5 23,12"/>
+  </g>
+  <g id="pen2" stroke="#a34522" fill="none" stroke-width="0.8">
+    <line x1="85" y1="35" x2="25" y2="35"/>
+  </g>
+</svg>

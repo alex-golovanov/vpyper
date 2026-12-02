@@ -1,50 +1,29 @@
-## Plotter Pre-Flight Visualizer
+# Vpyper
 
-Interactive proof-of-concept showing how `vpype linesort` minimizes pen travel. It consists of:
+Open an SVG, watch the optimized pen route, and scrub to any point before taking the file to your plotter. The workspace opens with an A5 wave study. You can also load the original Desmos example, choose an SVG, or drop a file on the page.
 
-1. **Python optimization service (`python-service/`)** — FastAPI endpoint that runs `vpype linesort` on uploaded SVGs and converts the optimized `path` order/lengths into JSON.
-2. **Hono API (`api/`)** — Thin Node.js proxy that exposes `/api/optimize` to the frontend and shields it from Python-specific details.
-3. **React frontend (`frontend/`)** — Vite + TS UI that uploads SVG files, triggers optimization, and animates the stroke order by tweaking `strokeDashoffset` with staggered delays.
+## Run locally
 
-### Prerequisites
+The workspace uses Bun, a Python environment containing the existing dependencies in `python-service/requirements.txt`, and the `vpype` executable on PATH. The optimizer was verified with vpype 1.15.0. Restore the frontend dependencies from the existing npm lockfile if needed (`npm ci --ignore-scripts` in `frontend/`).
 
-- Python 3.10+, Node.js 18+, npm.
-- `vpype` installed and available on `PATH` (`pip install vpype`).
+From the repository root, run:
 
-### Running everything locally
-
-#### 1. Python service (port 5005)
-
-```bash
-cd python-service
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --reload --port 5005
+```sh
+./start-preview.sh
 ```
 
-#### 2. Hono API (port 8787)
+Open [the workspace](http://127.0.0.1:5005). The command builds the frontend and serves it with the Python API on loopback. Keep the process running while using the app. Set `PORT` to choose another port.
 
-```bash
-cd api
-cp .env.example .env    # optional; defaults target http://127.0.0.1:5005
-npm install
-npm run dev
-```
+## Playback and export
 
-#### 3. React frontend (port 5173)
+- Drag the timeline in either direction to pause at a point on the route. Focus it and use the arrow keys for fine adjustments, or Home and End for the endpoints.
+- Play resumes from the playhead. Space toggles playback outside form controls. The neighboring buttons jump to stroke starts. Speed changes retain the current position.
+- The pale drawing guide shows the whole design. The dashed travel overlay shows where the pen moves while lifted. Both are preview-only. A moving dot tracks the pen through both types of motion.
+- Preview time is normalized to 20 seconds at 1×. The travel comparison measures straight moves between successive exported strokes, including transitions between layers. It excludes travel to and from the machine’s home position and time for pen changes.
+- Export SVG saves the optimized document used for the preview, including its page size and pen layers. Load it in your plotter software. SVG backgrounds may become plotted outlines, as in the Desmos example.
 
-```bash
-cd frontend
-cp .env.example .env    # optional; defaults base URL http://localhost:8787
-npm install
-npm run dev
-```
+## Development
 
-Then visit `http://localhost:5173`, upload an SVG, and watch each optimized stroke draw in sequence with staggered `stroke-dashoffset` animations that illustrate the reduced travel path calculated by `vpype`.
+FastAPI serves raw and multipart uploads at `POST /optimize` and `POST /api/optimize`. For Vite hot reload, run the Python service on port 5005 and run `VITE_API_BASE='' bun run --bun dev` in `frontend/`. Vite proxies same-origin API requests to Python.
 
-### Notes
-
-- The Python service returns viewBox/bounds metadata so the frontend can scale previews without the source SVG container.
-- `/api/demo-sequence` in the Hono API provides a fallback demo path list so you can showcase the UI without `vpype`.
-- The frontend uses `VITE_API_BASE` to support remote deployments or tunneling setups; leave it empty to hit the same origin.
+The Hono service in `api/` remains available for existing clients. To use it, run it on port 8787 and set `VITE_API_BASE=http://127.0.0.1:8787` for the frontend. The single-service launcher sets the API base to the same origin.

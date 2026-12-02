@@ -1,49 +1,7 @@
-# Vpype Linesort Service
+# Plot optimization service
 
-This small FastAPI application exposes `/optimize`, which accepts an SVG upload, runs `vpype linesort`, and returns the optimized path order and lengths as JSON.
+Run `python -m uvicorn main:app --host 127.0.0.1 --port 5005` from this directory in an environment containing the packages in `requirements.txt`. The process also needs the vpype CLI on PATH. The [project instructions](../README.md) include a launcher for the complete workspace.
 
-## Getting started
+`POST /optimize` and `POST /api/optimize` accept an SVG as a raw body or a multipart upload with field `file`. The service reads the SVG with vpype, records the original stroke order, runs layer-wise `linesort`, and exports the resulting SVG.
 
-```bash
-cd python-service
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --reload --port 5005
-```
-
-Send the raw SVG content in the request body with `Content-Type: image/svg+xml`. The Hono proxy already does this when relaying uploads from the frontend.
-
-You need `vpype` installed and available on your `PATH`. Install it with `pip install vpype` or follow the [vpype docs](https://vpype.readthedocs.io).
-
-## API
-
-- `POST /optimize`: multipart form-field named `file` (`image/svg+xml`). Returns:
-
-```json
-{
-  "meta": {
-    "paths": 8,
-    "totalLength": 321.4,
-    "source": "vpype",
-    "viewBox": "0 0 400 400",
-    "bounds": { "minX": 0, "maxX": 400, "minY": 0, "maxY": 400 }
-  },
-  "paths": [
-    {
-      "id": 0,
-      "d": "M0,0 L10,10",
-      "length": 14.14,
-      "bbox": [0, 10, 0, 10]
-    },
-    {
-      "id": 1,
-      "d": "M10,10 L20,8",
-      "length": 10.2,
-      "bbox": [10, 20, 8, 10]
-    }
-  ]
-}
-```
-
-- `GET /health`: basic health probe.
+The response contains the exact export as `optimizedSvg`, ordered `paths` with points, layer IDs, lengths, bounds and SVG path data, plus document `meta` with the viewBox, layer pens, drawing distance and before/after travel. Lengths use vpype document units (96 per inch). Travel includes moves between consecutive strokes in export order. Empty or unsupported geometry returns an error. `GET /health` reports service availability.
