@@ -27,3 +27,9 @@ Open [the workspace](http://127.0.0.1:5005). The command builds the frontend and
 FastAPI serves raw and multipart uploads at `POST /optimize` and `POST /api/optimize`. For Vite hot reload, run the Python service on port 5005 and run `VITE_API_BASE='' bun run --bun dev` in `frontend/`. Vite proxies same-origin API requests to Python.
 
 The Hono service in `api/` remains available for existing clients. To use it, run it on port 8787 and set `VITE_API_BASE=http://127.0.0.1:8787` for the frontend. The single-service launcher sets the API base to the same origin.
+
+The Examples menu also includes three original pen studies. Open [Woven cube](http://127.0.0.1:5005/?example=woven-cube) for three-color hatching, [Guilloché rosette](http://127.0.0.1:5005/?example=guilloche-rosette) for a continuous stroke, and [Tidal contours](http://127.0.0.1:5005/?example=tidal-contours) for nested loops and two pen widths.
+
+## AXGV layout review
+
+With the workspace running, use `bun run --cwd frontend --bun build:design` to recreate the [three playable layouts](http://127.0.0.1:5005/design-demos/). The review uses the same optimizer, route and playback controls as the workspace. Its fonts and host-theme behavior follow the puzzle tools. See the [integration findings](frontend/design-demos/product-facts.md) for the public-site requirements.

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plotter layouts</title>
+<link rel="stylesheet" href="./theme.css"><link rel="stylesheet" href="./board.css">
+</head><body><main><h1>Plotter layouts</h1>
+<p>Each layout opens a different print. All five drawings play in every layout.</p>
+<div class="choices">
+<a href="./worktable.html"><img src="./screens/worktable.jpg" alt="Worktable with drawing controls and a side-by-side inspector"><h2>Plot worktable</h2><p>Keep the sheet, scrubber and pen measurements together.</p></a>
+<a href="./cabinet.html"><img src="./screens/cabinet.jpg" alt="A shelf of drawings beside the active print"><h2>Print cabinet</h2><p>Browse examples by their linework while another print is open.</p></a>
+<a href="./reader.html"><img src="./screens/reader.jpg" alt="A wide, inline figure and a compact timeline"><h2>Article player</h2><p>Embed a single drawing in the flow of a journal article.</p></a>
+</div></main>
+<script>
+if (new URLSearchParams(location.search).get('preview') === 'dark') {
+  for (const link of document.querySelectorAll('.choices a')) link.search = '?preview=dark'
+}
+</script></body></html>
