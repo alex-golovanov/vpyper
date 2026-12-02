@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import SelectControl from './SelectControl'
 import PlotCanvas from './PlotCanvas'
 import Icon from './Icon'
@@ -10,7 +10,7 @@ const duration = 20
 const clock = (seconds: number) => '0:' + seconds.toFixed(1).padStart(4, '0')
 const pageLabel = (units: number) => Number(mm(units).toFixed(1)).toString()
 
-export default function Player({ job, foldDetails = false }: { job: Job; foldDetails?: boolean }) {
+export default function Player({ job, notice, foldDetails = false }: { job: Job; notice?: ReactNode; foldDetails?: boolean }) {
   const { drawing, name } = job
   const route = useMemo(() => buildRoute(drawing), [drawing])
   const meta = drawing.meta
@@ -109,7 +109,7 @@ export default function Player({ job, foldDetails = false }: { job: Job; foldDet
         <label className="switch-row"><span><i className="travel-line" />Pen-up moves</span><input type="checkbox" checked={travel} onChange={e => setTravel(e.target.checked)} /></label>
       </section>
       <section className="inspector-section"><h3><Icon name="layers" />Pen layers <small>{meta.layers.length}</small></h3>
-        <ul className="layer-list">{meta.layers.map(layer => <li key={layer.id}><i style={{ background: layer.color }} />
+        <ul className="layer-list">{meta.layers.map(layer => <li key={layer.id}><i className="plot-ink" style={{ background: layer.color }} />
           {/^\d+$/.test(layer.name) ? 'Layer ' + layer.name : layer.name}</li>)}</ul>
       </section>
     </aside>
@@ -118,7 +118,7 @@ export default function Player({ job, foldDetails = false }: { job: Job; foldDet
     <section className="preview" aria-label="Drawing and playback">
       <div className="section-line"><h2><i className="orange-dot" />Plot bed</h2><span className="mono">{sheet}</span></div>
       <div className="bed"><PlotCanvas route={route} viewBox={meta.viewBox} distance={distance}
-        showGuide={guide} showTravel={travel} /></div>
+        showGuide={guide} showTravel={travel} />{notice}</div>
       <div className="transport">
         <div className="transport-head"><h2>Timeline</h2>
           <div className="clock mono"><output>{drawingTime}</output><span> / {clock(duration)}</span></div>

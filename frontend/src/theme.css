@@ -12,6 +12,7 @@
 }
 :root {
   color-scheme: light dark;
+  --plot-ink-filter: url(#plot-ink-light);
   --bg: oklch(0.98 0.005 95);
   --fg: oklch(0.22 0.02 260);
   --muted: oklch(0.55 0.02 260);
@@ -37,6 +38,7 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --plot-ink-filter: url(#plot-ink-dark);
   --bg: oklch(0.26 0.012 250);
   --fg: oklch(0.84 0.008 85);
   --muted: oklch(0.7 0.015 255);
@@ -47,6 +49,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
+    --plot-ink-filter: url(#plot-ink-dark);
     --bg: oklch(0.26 0.012 250);
     --fg: oklch(0.84 0.008 85);
     --muted: oklch(0.7 0.015 255);

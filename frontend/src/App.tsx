@@ -3,6 +3,7 @@ import { examples } from './examples'
 import type { Example } from './examples'
 import Icon from './Icon'
 import Player from './Player'
+import PlotInkFilters from './PlotInkFilters'
 import SelectControl from './SelectControl'
 import { useDrawing, download } from './useDrawing'
 import './theme.css'
@@ -21,13 +22,13 @@ function PenMark() {
   </svg>
 }
 
-function Library({ active, choose }: { active: string | null; choose: (example: Example) => void }) {
+function Library({ active, pending, choose }: { active: string | null; pending?: string; choose: (example: Example) => void }) {
   return <section className="library" aria-label="Example drawings">
     <h2>Example drawings</h2>
     <div className="studies">
       {examples.map(example => <button key={example.id} type="button" className="study"
-        aria-pressed={active === example.id} onClick={() => choose(example)}>
-        <span className="swatch"><img src={example.url} alt="" /></span>
+        aria-busy={pending === example.id} aria-pressed={active === example.id} onClick={() => choose(example)}>
+        <span className="swatch"><img className="plot-ink" src={example.thumbnail} alt="" /></span>
         <span className="study-type"><strong>{example.title}</strong><small>{example.detail}</small></span>
       </button>)}
     </div>
@@ -36,19 +37,20 @@ function Library({ active, choose }: { active: string | null; choose: (example: 
 
 export default function App({ layout = 'worktable' }: { layout?: Layout }) {
   const opening = examples.find(example => example.id === openingDrawing[layout])!
-  const { job, open, busy, error } = useDrawing(opening)
+  const { job, open, pending, error } = useDrawing(opening)
   const file = useRef<HTMLInputElement>(null)
   const dragDepth = useRef(0)
   const [dragging, setDragging] = useState(false)
   const current = examples.find(example => example.id === job?.exampleId)
+  const pendingExample = pending && 'id' in pending ? pending : undefined
   const title = current?.title ?? job?.name ?? 'Drawing'
   const controls = <div className="file-actions">
     <button className="open-file" onClick={() => file.current?.click()}><Icon name="upload" />Open SVG</button>
-    <button disabled={!job || !!busy} onClick={() => job && download(job)}><Icon name="download" />Export SVG</button>
+    <button disabled={!job || !!pending} onClick={() => job && download(job)}><Icon name="download" />Export SVG</button>
   </div>
-  const library = <Library active={job?.exampleId ?? null} choose={open} />
+  const library = <Library active={job?.exampleId ?? null} pending={pendingExample?.id} choose={open} />
   const picker = <label className="reader-picker">{!current && job ? 'Examples' : 'Drawing'}
-    <SelectControl aria-label="Example drawing" value={current?.id ?? ''} onChange={event => {
+    <SelectControl aria-label="Example drawing" value={pendingExample?.id ?? current?.id ?? ''} onChange={event => {
       const sample = examples.find(example => example.id === event.target.value)
       if (sample) void open(sample)
     }}>
@@ -56,6 +58,10 @@ export default function App({ layout = 'worktable' }: { layout?: Layout }) {
       {examples.map(example => <option key={example.id} value={example.id}>{example.title}</option>)}
     </SelectControl>
   </label>
+
+  const notice = pending
+    ? <p className="plot-notice" role="status">Opening {pending.name}…</p>
+    : error && <p className="plot-notice" role="alert">{error}{job && ' The previous drawing is still open.'}</p>
 
   return <main className="edition" data-layout={layout} onDragOver={event => event.preventDefault()}
     onDragEnter={event => {
@@ -74,6 +80,7 @@ export default function App({ layout = 'worktable' }: { layout?: Layout }) {
       const dropped = event.dataTransfer.files[0]
       if (dropped) void open(dropped)
     }}>
+    <PlotInkFilters />
     <input ref={file} type="file" hidden accept=".svg,image/svg+xml" aria-label="Open SVG file" onChange={event => {
       const selected = event.target.files?.[0]
       event.target.value = ''
@@ -83,14 +90,13 @@ export default function App({ layout = 'worktable' }: { layout?: Layout }) {
       <div className="tool-name"><PenMark />{layout === 'reader' ? <span>Pen plotter</span> : <h1>Pen plotter</h1>}</div>
       {layout === 'reader' ? picker : controls}
     </header>
-    {busy && <p className="notice" role="status">Opening {busy}…</p>}
-    {error && !busy && <p className="notice" role="alert">{error}{job && ' The previous drawing is still open.'}</p>}
     <div className="edition-body">
       {layout === 'cabinet' && library}
       <section className="active-print" aria-label="Active drawing">
         <div className="print-heading">{layout === 'reader' ? <h1>{title}</h1> : <h2 className={current ? 'example-title' : undefined}>{title}</h2>}
           {layout === 'worktable' ? <div className="quick-picker">{picker}</div> : current && <p>{current.description}</p>}</div>
-        {job && <Player key={job.revision} job={job} foldDetails={layout !== 'worktable'} />}
+        {job ? <Player key={job.revision} job={job} foldDetails={layout !== 'worktable'} notice={notice} />
+          : <div className="workbench"><div className="preview"><div className="bed">{notice}</div></div></div>}
       </section>
       {layout === 'reader' && <footer>{controls}</footer>}
       {layout === 'worktable' && library}

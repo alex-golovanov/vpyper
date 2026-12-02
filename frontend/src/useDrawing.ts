@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { examples as samples } from './examples'
+import type { Example } from './examples'
 import type { Drawing } from './route'
 
 export type Job = { drawing: Drawing; name: string; revision: number; exampleId: string | null }
@@ -15,7 +16,7 @@ export function download(job: Job) {
 
 export function useDrawing(defaultExample = samples[0]) {
   const [job, setJob] = useState<Job | null>(null)
-  const [busy, setBusy] = useState('')
+  const [pending, setPending] = useState<File | Example | null>(null)
   const [error, setError] = useState('')
   const request = useRef<AbortController | null>(null)
   const revision = useRef(0)
@@ -26,7 +27,7 @@ export function useDrawing(defaultExample = samples[0]) {
     const isFile = source instanceof File
     const name = source.name
     setError('')
-    setBusy(name)
+    setPending(source)
     try {
       if (!/\.svg$/i.test(name) && !(isFile && source.type === 'image/svg+xml')) throw new Error('Choose an SVG file to preview.')
       let contents: Blob
@@ -49,7 +50,7 @@ export function useDrawing(defaultExample = samples[0]) {
       if (!controller.signal.aborted) setError(problem instanceof TypeError ? 'Cannot reach the optimizer. Reopen the drawing to retry.' :
         problem instanceof Error ? problem.message : 'Could not open this SVG.')
     } finally {
-      if (!controller.signal.aborted) setBusy('')
+      if (!controller.signal.aborted) setPending(null)
     }
   }, [])
   useEffect(() => {
@@ -67,5 +68,5 @@ export function useDrawing(defaultExample = samples[0]) {
     }
     if (url.href !== location.href) history.replaceState(history.state, '', url)
   }, [job, defaultExample])
-  return { job, open, busy, error }
+  return { job, open, pending, error }
 }

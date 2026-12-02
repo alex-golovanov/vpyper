@@ -55,7 +55,8 @@ export default function PlotCanvas({ route, viewBox, distance, showGuide, showTr
     ctx.lineWidth = 0.9 / scale
     for (const move of route.moves) {
       if (move.ink ? !showGuide : !showTravel) continue
-      ctx.strokeStyle = move.ink ? '#c1c3ba' : '#c16b40'
+      ctx.strokeStyle = move.ink ? '#78827d' : '#a95b25'
+      ctx.globalAlpha = move.ink ? 0.32 : 0.95
       ctx.setLineDash(move.ink ? [] : [3 / scale, 4 / scale])
       ctx.beginPath()
       ctx.moveTo(...move.points[0])
@@ -96,9 +97,11 @@ export default function PlotCanvas({ route, viewBox, distance, showGuide, showTr
   return <div ref={stage} className="paper-fit">
     <div className="paper" style={{ width: size.width, height: size.height }} role="img"
       aria-label={`Plot preview, ${current.ink ? 'drawing' : 'travelling to'} stroke ${current.stroke + 1}`}>
-      <canvas ref={base} width={pixelsX} height={pixelsY} />
-      <canvas ref={ink} width={pixelsX} height={pixelsY} />
-      <canvas ref={active} width={pixelsX} height={pixelsY} />
+      <div className="ink-plane plot-ink">
+        <canvas ref={base} width={pixelsX} height={pixelsY} />
+        <canvas ref={ink} width={pixelsX} height={pixelsY} />
+        <canvas ref={active} width={pixelsX} height={pixelsY} />
+      </div>
       <span className={'pen-head' + (current.ink ? '' : ' raised')}
         style={{ left: (pen.x - x) * scale, top: (pen.y - y) * scale }} />
     </div>

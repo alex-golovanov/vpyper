@@ -2,7 +2,7 @@ main { min-height: 100vh }
 h2 { font-size: 15px; font-weight: 600 }
 .workbench { display: grid; align-items: start }
 .active-print, .print-heading, .reader-picker, .quick-picker { min-width: 0 }
-.print-heading h1, .print-heading h2, .notice { min-width: 0; overflow-wrap: anywhere }
+.print-heading h1, .print-heading h2, .plot-notice { min-width: 0; overflow-wrap: anywhere }
 
 .section-line, .section-line h2, .controls, .transport-head, .transport-foot,
 .position, .measure, .switch-row, .switch-row span, .inspector h3, .filename {
@@ -23,11 +23,11 @@ h2 { font-size: 15px; font-weight: 600 }
   height: 10px;
   border: 2px solid;
   border-radius: 50%;
-  outline: 1px solid #fff9;
+  outline: 2px solid var(--surface);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
-.pen-head.raised { background: #fcfbf5; border-style: dashed }
+.pen-head.raised { background: var(--surface); border-style: dashed }
 
 .transport-foot { flex-wrap: wrap; gap: 8px 12px }
 .controls { flex-wrap: wrap }
