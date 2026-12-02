@@ -1,6 +1,6 @@
 # Vpyper
 
-Open an SVG, watch the optimized pen route, and scrub to any point before taking the file to your plotter. The workspace opens with an A5 wave study. You can also load the original Desmos example, choose an SVG, or drop a file on the page.
+Open an SVG, watch the optimized pen route, and scrub to any point before taking the file to your plotter. The worktable opens with the three-pen Woven cube. Pick one of five example drawings, open an SVG, or drop a file on the page.
 
 ## Run locally
 
@@ -28,7 +28,7 @@ FastAPI serves raw and multipart uploads at `POST /optimize` and `POST /api/opti
 
 The Hono service in `api/` remains available for existing clients. To use it, run it on port 8787 and set `VITE_API_BASE=http://127.0.0.1:8787` for the frontend. The single-service launcher sets the API base to the same origin.
 
-The Examples menu also includes three original pen studies. Open [Woven cube](http://127.0.0.1:5005/?example=woven-cube) for three-color hatching, [Guilloché rosette](http://127.0.0.1:5005/?example=guilloche-rosette) for a continuous stroke, and [Tidal contours](http://127.0.0.1:5005/?example=tidal-contours) for nested loops and two pen widths.
+The example gallery includes three original pen studies. Open [Woven cube](http://127.0.0.1:5005/?example=woven-cube) for three-color hatching, [Guilloché rosette](http://127.0.0.1:5005/?example=guilloche-rosette) for a continuous stroke, and [Tidal contours](http://127.0.0.1:5005/?example=tidal-contours) for nested loops and two pen widths.
 
 ## AXGV layout review
 

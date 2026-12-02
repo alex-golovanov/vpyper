@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
+import SelectControl from './SelectControl'
 import PlotCanvas from './PlotCanvas'
 import Icon from './Icon'
 import { buildRoute, distanceLabel, mm, moveAt } from './route'
@@ -87,8 +88,10 @@ export default function Player({ job, foldDetails = false }: { job: Job; foldDet
   }
 
   const inspector = <aside className="inspector" aria-label="Drawing details">
-      <h2 className="inspector-title">Drawing details</h2>
-      <p className="filename mono" title={name}><Icon name="file" />{name}</p>
+      <header className="inspector-heading">
+        <h2 className="inspector-title">Drawing details</h2>
+        <p className="filename mono"><Icon name="file" /><span>{name}</span></p>
+      </header>
       <dl className="facts">
         <div><dt>Paper</dt><dd>{sheet}</dd></div>
         <div><dt>Strokes</dt><dd>{drawing.paths.length.toLocaleString()}</dd></div>
@@ -130,8 +133,9 @@ export default function Player({ job, foldDetails = false }: { job: Job; foldDet
               <Icon name={playing ? 'pause' : fraction === 1 ? 'replay' : 'play'} />{playing ? 'Pause' : fraction === 1 ? 'Replay' : 'Play'}</button>
             <button className="icon-btn" aria-label="Previous stroke" title="Previous stroke" onClick={() => stepStroke(-1)} disabled={fraction === 0}><Icon name="back" /></button>
             <button className="icon-btn" aria-label="Next stroke" title="Next stroke" onClick={() => stepStroke(1)} disabled={fraction === 1}><Icon name="next" /></button>
-            <select className="speed" aria-label="Playback speed" value={speed} onChange={e => setSpeed(Number(e.target.value))}>
-              {[0.25, 0.5, 1, 2, 4].map(s => <option value={s} key={s}>{s}×</option>)}</select>
+            <SelectControl className="speed" aria-label="Playback speed" value={speed} onChange={e => setSpeed(Number(e.target.value))}>
+              {[0.25, 0.5, 1, 2, 4].map(s => <option value={s} key={s}>{s}×</option>)}
+            </SelectControl>
           </div>
           <span className="position"><i className={'state-dot ' + (current.ink ? '' : 'up')} />{fraction === 1 ? 'Complete' : current.ink ? 'Pen down' : 'Pen up'}
             <span className="stroke-number mono"> · {current.stroke + 1}/{drawing.paths.length}</span></span>

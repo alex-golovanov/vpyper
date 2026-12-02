@@ -1,40 +1,100 @@
 import { useRef, useState } from 'react'
-import Player from './Player'
+import { examples } from './examples'
+import type { Example } from './examples'
 import Icon from './Icon'
-import { examples as samples } from './examples'
+import Player from './Player'
+import SelectControl from './SelectControl'
 import { useDrawing, download } from './useDrawing'
+import './theme.css'
+import './index.css'
 import './App.css'
+import './worktable.css'
 
-function App() {
-  const { job, open, busy, error } = useDrawing()
-  const [dragging, setDragging] = useState(false)
+type Layout = 'worktable' | 'cabinet' | 'reader'
+const openingDrawing: Record<Layout, string> = {
+  worktable: 'woven-cube', cabinet: 'tidal-contours', reader: 'guilloche-rosette',
+}
+
+function PenMark() {
+  return <svg className="pen-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+    <path d="m8 22 2-8L23 2l6 6-13 12-8 2Zm2-8 6 6m4-15 6 6M8 22l-5 5h16l4-4h5"/>
+  </svg>
+}
+
+function Library({ active, choose }: { active: string | null; choose: (example: Example) => void }) {
+  return <section className="library" aria-label="Example drawings">
+    <h2>Example drawings</h2>
+    <div className="studies">
+      {examples.map(example => <button key={example.id} type="button" className="study"
+        aria-pressed={active === example.id} onClick={() => choose(example)}>
+        <span className="swatch"><img src={example.url} alt="" /></span>
+        <span className="study-type"><strong>{example.title}</strong><small>{example.detail}</small></span>
+      </button>)}
+    </div>
+  </section>
+}
+
+export default function App({ layout = 'worktable' }: { layout?: Layout }) {
+  const opening = examples.find(example => example.id === openingDrawing[layout])!
+  const { job, open, busy, error } = useDrawing(opening)
+  const file = useRef<HTMLInputElement>(null)
   const dragDepth = useRef(0)
-  const input = useRef<HTMLInputElement>(null)
-  return <main onDragOver={e => e.preventDefault()} onDragEnter={e => {
-    if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); dragDepth.current++; setDragging(true) }
-  }} onDragLeave={() => { dragDepth.current = Math.max(0, dragDepth.current - 1); if (!dragDepth.current) setDragging(false) }}
-    onDrop={e => { e.preventDefault(); dragDepth.current = 0; setDragging(false); if (e.dataTransfer.files[0]) void open(e.dataTransfer.files[0]) }}>
-    <header className="topbar"><div className="topline"><span className="brand"><Icon name="mark" />vpyper</span><span className="product">Plot workspace</span></div></header>
-    <div className="workspace">
-      <div className="heading"><div><h1>Plot preview</h1><p>Inspect stroke order and pen travel before plotting.</p></div>
-        <div className="actions">
-          <button className="open-btn" onClick={() => input.current?.click()}><Icon name="upload" />Open SVG</button>
-          <input ref={input} hidden type="file" accept=".svg,image/svg+xml" aria-label="Open SVG file" onChange={e => {
-            const file = e.target.files?.[0]; e.target.value = ''; if (file) void open(file)
-          }} />
-          <button className="export-btn" disabled={!job || !!busy} onClick={() => job && download(job)}><Icon name="download" />Export SVG</button>
-        </div>
-      </div>
-      <div className="document-line">
-        <span className="document-name"><Icon name="file" />{busy ? 'Preparing ' + busy + '…' : job?.name ?? 'No drawing loaded'}</span>
-        <label className="sample-picker">Examples <select aria-label="Open example" value="" onChange={e => {
-          const sample = samples.find(s => s.name === e.target.value); if (sample) void open(sample)
-        }}><option value="" disabled>Choose…</option>{samples.map(s => <option key={s.name} value={s.name}>{s.title}</option>)}</select></label>
-      </div>
-      {error && <div role="alert" className="error">{error}{job && ' The previous drawing is still open.'}</div>}
-      {job ? <Player key={job.revision} job={job} /> : <div className="empty" role="status">{busy ? 'Preparing plot preview…' : 'Open an SVG or choose an example to begin.'}</div>}
+  const [dragging, setDragging] = useState(false)
+  const current = examples.find(example => example.id === job?.exampleId)
+  const title = current?.title ?? job?.name ?? 'Drawing'
+  const controls = <div className="file-actions">
+    <button className="open-file" onClick={() => file.current?.click()}><Icon name="upload" />Open SVG</button>
+    <button disabled={!job || !!busy} onClick={() => job && download(job)}><Icon name="download" />Export SVG</button>
+  </div>
+  const library = <Library active={job?.exampleId ?? null} choose={open} />
+  const picker = <label className="reader-picker">{!current && job ? 'Examples' : 'Drawing'}
+    <SelectControl aria-label="Example drawing" value={current?.id ?? ''} onChange={event => {
+      const sample = examples.find(example => example.id === event.target.value)
+      if (sample) void open(sample)
+    }}>
+      <option value="" disabled>Uploaded SVG</option>
+      {examples.map(example => <option key={example.id} value={example.id}>{example.title}</option>)}
+    </SelectControl>
+  </label>
+
+  return <main className="edition" data-layout={layout} onDragOver={event => event.preventDefault()}
+    onDragEnter={event => {
+      if (event.dataTransfer.types.includes('Files')) {
+        event.preventDefault()
+        dragDepth.current++
+        setDragging(true)
+      }
+    }} onDragLeave={() => {
+      dragDepth.current = Math.max(0, dragDepth.current - 1)
+      if (!dragDepth.current) setDragging(false)
+    }} onDrop={event => {
+      event.preventDefault()
+      dragDepth.current = 0
+      setDragging(false)
+      const dropped = event.dataTransfer.files[0]
+      if (dropped) void open(dropped)
+    }}>
+    <input ref={file} type="file" hidden accept=".svg,image/svg+xml" aria-label="Open SVG file" onChange={event => {
+      const selected = event.target.files?.[0]
+      event.target.value = ''
+      if (selected) void open(selected)
+    }} />
+    <header className="edition-header">
+      <div className="tool-name"><PenMark />{layout === 'reader' ? <span>Pen plotter</span> : <h1>Pen plotter</h1>}</div>
+      {layout === 'reader' ? picker : controls}
+    </header>
+    {busy && <p className="notice" role="status">Opening {busy}…</p>}
+    {error && !busy && <p className="notice" role="alert">{error}{job && ' The previous drawing is still open.'}</p>}
+    <div className="edition-body">
+      {layout === 'cabinet' && library}
+      <section className="active-print" aria-label="Active drawing">
+        <div className="print-heading">{layout === 'reader' ? <h1>{title}</h1> : <h2 className={current ? 'example-title' : undefined}>{title}</h2>}
+          {layout === 'worktable' ? <div className="quick-picker">{picker}</div> : current && <p>{current.description}</p>}</div>
+        {job && <Player key={job.revision} job={job} foldDetails={layout !== 'worktable'} />}
+      </section>
+      {layout === 'reader' && <footer>{controls}</footer>}
+      {layout === 'worktable' && library}
     </div>
     {dragging && <div className="drop-overlay">Drop SVG to preview</div>}
   </main>
 }
-export default App
