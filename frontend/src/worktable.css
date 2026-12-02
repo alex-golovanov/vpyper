@@ -49,8 +49,7 @@ h1,h2,h3,.study strong,.tool-name{font-family:var(--display);line-height:1.08;le
 .section-line h2{font-size:14px;color:var(--subtle);font-family:var(--body);font-weight:430;letter-spacing:-.03em}
 .orange-dot,.state-dot{background:var(--accent-ink)}
 .section-line .mono,.clock,.position,.stroke-number{font-size:12px;color:var(--subtle)}
-.bed{position:relative;height:clamp(292px,46vh,495px);padding:16px;background-color:var(--surface);background-image:radial-gradient(var(--border-c) .8px,transparent 1px);background-size:12px 12px;border:1px solid var(--border-c);border-radius:8px}
-.paper{background:var(--surface);outline:1px solid var(--border-c)}
+.bed{position:relative;height:clamp(292px,46vh,495px);padding:16px;background-color:var(--surface);background-image:radial-gradient(var(--border-c) .8px,transparent 1px);background-size:12px 12px;border-radius:8px}
 .ink-filters{position:absolute;pointer-events:none}
 .plot-ink{filter:var(--plot-ink-filter)}
 .ink-plane{position:absolute;inset:0}
@@ -111,7 +110,6 @@ h1,h2,h3,.study strong,.tool-name{font-family:var(--display);line-height:1.08;le
 .edition[data-layout=reader] .print-heading h1{font-size:clamp(44px,6.6vw,90px);font-weight:700;line-height:.91}
 .edition[data-layout=reader] .print-heading p{font-size:16px;line-height:1.45}
 .edition[data-layout=reader] .bed{border-radius:0;border:none;background:var(--surface);height:clamp(290px,49vh,540px);padding:12px}
-.edition[data-layout=reader] .paper{outline:none;box-shadow:none}
 .edition[data-layout=reader] .section-line{display:none}.edition[data-layout=reader] footer{margin-top:12px}
 @media(max-width:1080px){
   .edition[data-layout=worktable] .studies{display:flex;overflow-x:auto;padding:4px 2px 8px}
@@ -143,7 +141,7 @@ h1,h2,h3,.study strong,.tool-name{font-family:var(--display);line-height:1.08;le
 .swatch{grid-template: minmax(0,1fr) / minmax(0,1fr)}
 .swatch img{min-height:0;min-width:0}
 .edition[data-layout=worktable] .section-line{position:absolute;top:12px;left:15px;right:15px;z-index:1;pointer-events:none}
-.edition[data-layout=worktable] .section-line h2,.edition[data-layout=worktable] .section-line span{background:var(--surface);padding:3px 6px;border-radius:4px}
+.edition[data-layout=worktable] .section-line h2,.edition[data-layout=worktable] .section-line span{padding:3px 6px}
 .edition[data-layout=worktable] .quick-picker{display:none}
 .edition[data-layout=reader] .print-heading{align-items:center}
 @media(min-width:701px) and (max-height:780px){
@@ -156,6 +154,6 @@ h1,h2,h3,.study strong,.tool-name{font-family:var(--display);line-height:1.08;le
   .quick-picker .reader-picker{justify-content:space-between;font-size:14px}
   .edition[data-layout=worktable] .example-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .edition[data-layout=worktable] .section-line{position:static}
-  .edition[data-layout=worktable] .section-line h2,.edition[data-layout=worktable] .section-line span{background:none;padding:0}
+  .edition[data-layout=worktable] .section-line h2,.edition[data-layout=worktable] .section-line span{padding:0}
   .edition[data-layout=worktable] .print-heading{align-items:center;flex-wrap:wrap}
 }
