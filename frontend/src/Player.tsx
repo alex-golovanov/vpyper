@@ -157,9 +157,16 @@ export default function Player({ job, notice, foldDetails = false, liftSeconds, 
         <div className="transport-head"><h2>Timeline</h2>
           <div className="clock mono"><output>{drawingTime}</output><span> / {clock(duration)}</span></div>
         </div>
-        <input aria-label="Playback position" className="scrubber" type="range" min="0" max="10000" step="1"
-          value={Math.round(fraction * 10000)} aria-valuetext={`${drawingTime} of ${clock(duration)}, stroke ${current.stroke + 1}`}
-          onPointerDown={() => setPlaying(false)} onChange={event => scrub(Number(event.target.value) / 10000)} />
+        <div className="scrubber-wrap">
+          <div className="scrubber-scale" aria-hidden="true">
+            {[0, 5, 10, 15, 20].map((s, i) => <span key={s} className={'scale-label' + (i === 1 || i === 3 ? ' mid' : '')}
+              style={{ left: (s / duration * 100) + '%', transform: i === 0 ? 'none' : i === 4 ? 'translateX(-100%)' : 'translateX(-50%)' }}>{durationLabel(s)}</span>)}
+            <i className="scale-ticks" />
+          </div>
+          <input aria-label="Playback position" className="scrubber" type="range" min="0" max="10000" step="1"
+            value={Math.round(fraction * 10000)} aria-valuetext={`${drawingTime} of ${clock(duration)}, stroke ${current.stroke + 1}`}
+            onPointerDown={() => setPlaying(false)} onChange={event => scrub(Number(event.target.value) / 10000)} />
+        </div>
         <div className="transport-foot">
           <div className="controls">
             <button className="play" onClick={toggle} title="Space to play or pause">
