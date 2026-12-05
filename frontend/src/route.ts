@@ -76,3 +76,14 @@ export function distanceLabel(px: number) {
   const value = mm(px)
   return value >= 1000 ? (value / 1000).toFixed(2) + ' m' : value.toFixed(1) + ' mm'
 }
+
+// Stated assumptions of the plot time estimate, in mm/s.
+export const DRAW_SPEED = 30
+export const TRAVEL_SPEED = 60
+export function plotSeconds(ink: number, travel: number, lifts: number, liftSeconds: number) {
+  return mm(ink) / DRAW_SPEED + mm(travel) / TRAVEL_SPEED + lifts * liftSeconds
+}
+export function durationLabel(seconds: number) {
+  const total = Math.round(seconds)
+  return Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0')
+}

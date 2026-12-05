@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import SelectControl from './SelectControl'
 import PlotCanvas from './PlotCanvas'
 import Icon from './Icon'
-import { buildRoute, distanceLabel, mm, moveAt } from './route'
+import { buildRoute, distanceLabel, DRAW_SPEED, durationLabel, mm, moveAt, plotSeconds, TRAVEL_SPEED } from './route'
+import type { Drawing } from './route'
 import type { Job } from './useDrawing'
 
 const duration = 20
 const clock = (seconds: number) => '0:' + seconds.toFixed(1).padStart(4, '0')
 const pageLabel = (units: number) => Number(mm(units).toFixed(1)).toString()
 
-export default function Player({ job, notice, foldDetails = false }: { job: Job; notice?: ReactNode; foldDetails?: boolean }) {
+export default function Player({ job, notice, foldDetails = false, liftSeconds, onLiftSeconds, onTechnique, other }: {
+  job: Job; notice?: ReactNode; foldDetails?: boolean
+  liftSeconds: number; onLiftSeconds: (value: number) => void; onTechnique: (legacy: boolean) => void
+  other?: Drawing | null
+}) {
   const { drawing, name } = job
   const route = useMemo(() => buildRoute(drawing), [drawing])
   const meta = drawing.meta
@@ -20,6 +25,18 @@ export default function Player({ job, notice, foldDetails = false }: { job: Job;
   const [fraction, setFraction] = useState(initialPosition)
   const [playing, setPlaying] = useState(!reducedMotion)
   const [speed, setSpeed] = useState(1)
+  const [liftDraft, setLiftDraft] = useState(String(liftSeconds))
+  const continuous = job.legacy ? other : drawing
+  const lines = job.legacy ? drawing : other
+  const sideSeconds = (side: Drawing | null | undefined) =>
+    side ? plotSeconds(side.meta.totalLength, side.meta.travel, side.paths.length, liftSeconds) : undefined
+  const c = sideSeconds(continuous)
+  const l = sideSeconds(lines)
+  const both = c !== undefined && l !== undefined
+  const saving = both ? Math.abs(c - l) : undefined
+  const continuousWins = both ? c <= l : false
+  const winSide = both && saving !== undefined && saving >= 0.5 ? (continuousWins ? 'continuous' : 'lines') : null
+  const pct = both && saving ? saving / Math.max(c, l) * 100 : 0
   const [guide, setGuide] = useState(true)
   const [travel, setTravel] = useState(false)
   const distance = fraction * route.distance
@@ -97,6 +114,22 @@ export default function Player({ job, notice, foldDetails = false }: { job: Job;
         <div><dt>Strokes</dt><dd>{drawing.paths.length.toLocaleString()}</dd></div>
         <div><dt>Drawing distance</dt><dd>{distanceLabel(meta.totalLength)}</dd></div>
       </dl>
+      <section className="inspector-section">
+        <h3>Plot setup</h3>
+        <div className="segmented" role="group" aria-label="Stroke technique">
+          <button type="button" aria-pressed={!job.legacy} onClick={() => onTechnique(false)}>Continuous</button>
+          <button type="button" aria-pressed={job.legacy} onClick={() => onTechnique(true)}>Line-by-line</button>
+        </div>
+        <label className="setup-row"><span>Pen lift</span>
+          <span className="lift-input"><input type="number" min={0} step={0.1} value={liftDraft}
+            aria-label="Seconds per pen lift"
+            onChange={event => {
+              setLiftDraft(event.target.value)
+              const value = Number(event.target.value)
+              if (event.target.value.trim() !== '' && Number.isFinite(value) && value >= 0) onLiftSeconds(value)
+            }} />s</span>
+        </label>
+      </section>
       <section className="inspector-section"><h3>Pen-up travel</h3>
         <div className="measure"><span>Original</span><strong>{distanceLabel(originalTravel)}</strong></div>
         <div className="bar"><i style={{ width: (100 * originalTravel / (Math.max(originalTravel, optimizedTravel) || 1)) + '%' }} /></div>
@@ -114,7 +147,8 @@ export default function Player({ job, notice, foldDetails = false }: { job: Job;
       </section>
     </aside>
 
-  return <div className="workbench">
+  return <>
+  <div className="workbench">
     <section className="preview" aria-label="Drawing and playback">
       <div className="section-line"><h2><i className="orange-dot" />Plot bed</h2><span className="mono">{sheet}</span></div>
       <div className="bed"><PlotCanvas route={route} viewBox={meta.viewBox} distance={distance}
@@ -125,7 +159,6 @@ export default function Player({ job, notice, foldDetails = false }: { job: Job;
         </div>
         <input aria-label="Playback position" className="scrubber" type="range" min="0" max="10000" step="1"
           value={Math.round(fraction * 10000)} aria-valuetext={`${drawingTime} of ${clock(duration)}, stroke ${current.stroke + 1}`}
-          style={{ backgroundSize: (fraction * 100) + '% 100%', '--progress': (fraction * 100) + '%' } as CSSProperties}
           onPointerDown={() => setPlaying(false)} onChange={event => scrub(Number(event.target.value) / 10000)} />
         <div className="transport-foot">
           <div className="controls">
@@ -144,4 +177,38 @@ export default function Player({ job, notice, foldDetails = false }: { job: Job;
     </section>
     {foldDetails ? <details className="folded"><summary>Drawing details</summary>{inspector}</details> : inspector}
   </div>
+  <section className="plot-stats" aria-label="Plot statistics">
+    <div className="versus">
+      <div className={'versus-side' + (winSide === 'continuous' ? ' win' : '')}>
+        <span className="versus-head">Continuous</span>
+        <strong className="mono">{c === undefined ? '–' : durationLabel(c)}</strong>
+        <span className="pill lifts mono">{continuous
+          ? continuous.paths.length + ' lifts · ' + durationLabel(continuous.paths.length * liftSeconds)
+          : 'optimizing…'}</span>
+        {continuous && <span className="pill-row">
+          <span className="pill quiet mono">draw {durationLabel(mm(continuous.meta.totalLength) / DRAW_SPEED)}</span>
+          <span className="pill quiet mono">travel {durationLabel(mm(continuous.meta.travel) / TRAVEL_SPEED)}</span>
+        </span>}
+      </div>
+      <div className="versus-mid">
+        <span>vs</span>
+        <strong className="mono">{saving === undefined ? '·' : durationLabel(saving)}</strong>
+        {both && saving !== undefined &&
+          <span className={'pill save' + (winSide ? '' : ' tie')}>{saving < 0.5 ? 'same time' : pct.toFixed(0) + '% saved'}</span>}
+      </div>
+      <div className={'versus-side' + (winSide === 'lines' ? ' win' : '')}>
+        <span className="versus-head">Line-by-line</span>
+        <strong className="mono">{l === undefined ? '–' : durationLabel(l)}</strong>
+        <span className="pill lifts mono">{lines
+          ? lines.paths.length + ' lifts · ' + durationLabel(lines.paths.length * liftSeconds)
+          : 'optimizing…'}</span>
+        {lines && <span className="pill-row">
+          <span className="pill quiet mono">draw {durationLabel(mm(lines.meta.totalLength) / DRAW_SPEED)}</span>
+          <span className="pill quiet mono">travel {durationLabel(mm(lines.meta.travel) / TRAVEL_SPEED)}</span>
+        </span>}
+      </div>
+    </div>
+    <p className="stats-assumptions">assumes {DRAW_SPEED} mm/s draw · {TRAVEL_SPEED} mm/s travel</p>
+  </section>
+  </>
 }

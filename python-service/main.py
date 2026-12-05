@@ -50,7 +50,7 @@ def travel_distance(root):
     return distance
 
 
-def optimize(svg_bytes):
+def optimize(svg_bytes, merge=True):
     try:
         # Validate before sending malformed documents to the CLI.
         root = ET.fromstring(svg_bytes)
@@ -64,8 +64,9 @@ def optimize(svg_bytes):
         (folder / "input.svg").write_bytes(svg_bytes)
         try:
             subprocess.run(
-                ["vpype", "read", "input.svg", "write", "original.svg",
-                 "linesort", "write", "optimized.svg"],
+                ["vpype", "read", "input.svg", "write", "original.svg"]
+                + (["linemerge"] if merge else [])
+                + ["linesort", "write", "optimized.svg"],
                 cwd=folder, capture_output=True, check=True, timeout=90,
             )
         except FileNotFoundError:
@@ -134,7 +135,8 @@ async def optimize_svg(request: Request):
         data = await request.body()
     if not data.strip():
         raise HTTPException(400, "The SVG file is empty.")
-    return await run_in_threadpool(optimize, data)
+    merge = request.query_params.get("merge", "1") != "0"
+    return await run_in_threadpool(optimize, data, merge)
 
 
 @app.get("/health")

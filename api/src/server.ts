@@ -62,7 +62,8 @@ app.post("/api/optimize", async (c) => {
 
   let response: Response;
   try {
-    response = await fetch(`${PY_SERVICE_URL}/optimize`, {
+    const query = new URL(c.req.url).search;
+    response = await fetch(`${PY_SERVICE_URL}/optimize${query}`, {
       method: "POST",
       headers: {
         "content-type": file.type || "image/svg+xml",

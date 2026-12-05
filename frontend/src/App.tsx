@@ -37,10 +37,12 @@ function Library({ active, pending, choose }: { active: string | null; pending?:
 
 export default function App({ layout = 'worktable' }: { layout?: Layout }) {
   const opening = examples.find(example => example.id === openingDrawing[layout])!
-  const { job, open, pending, error } = useDrawing(opening)
+  const { job, open, pending, error, setTechnique, variants } = useDrawing(opening)
   const file = useRef<HTMLInputElement>(null)
   const dragDepth = useRef(0)
   const [dragging, setDragging] = useState(false)
+  const [liftSeconds, setLiftSeconds] = useState(2)
+  const other = job ? (job.legacy ? variants.continuous : variants.lines) : null
   const current = examples.find(example => example.id === job?.exampleId)
   const pendingExample = pending && 'id' in pending ? pending : undefined
   const title = current?.title ?? job?.name ?? 'Drawing'
@@ -95,7 +97,8 @@ export default function App({ layout = 'worktable' }: { layout?: Layout }) {
       <section className="active-print" aria-label="Active drawing">
         <div className="print-heading">{layout === 'reader' ? <h1>{title}</h1> : <h2 className={current ? 'example-title' : undefined}>{title}</h2>}
           {layout === 'worktable' ? <div className="quick-picker">{picker}</div> : current && <p>{current.description}</p>}</div>
-        {job ? <Player key={job.revision} job={job} foldDetails={layout !== 'worktable'} notice={notice} />
+        {job ? <Player key={job.name + '|' + (job.exampleId ?? 'upload')} job={job} foldDetails={layout !== 'worktable'} notice={notice}
+            liftSeconds={liftSeconds} onLiftSeconds={setLiftSeconds} onTechnique={setTechnique} other={other} />
           : <div className="workbench"><div className="preview"><div className="bed">{notice}</div></div></div>}
       </section>
       {layout === 'reader' && <footer>{controls}</footer>}

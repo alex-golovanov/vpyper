@@ -11,4 +11,4 @@ Inspected the local Cube Atlas, Snake Fold and AXGV checkouts on 2 December 2026
 
 The review pages have relative asset URLs and support the blog’s same-origin theme on first paint and subsequent changes. A public tool will also need an optimizer endpoint reachable from the host. A static article edition could ship precomputed route data for the bundled examples. User uploads would still need processing. Both approaches can keep the existing canvas player. The local review uses the existing FastAPI service.
 
-Source artwork is in frontend/assets. frontend/scripts/draw-examples.ts regenerates the cube, rosette and contour drawings. Every display thumbnail comes from the source SVG. The stroke counts measured through the live app are 288, 1 and 31 respectively.
+Source artwork is in frontend/assets. frontend/scripts/draw-examples.ts regenerates the cube, rosette and contour drawings. Every display thumbnail comes from the source SVG. The stroke counts measured through the live app are 27, 1 and 31 respectively; the cube draws each tile as one continuous stroke whose connectors lie on the tile outline.

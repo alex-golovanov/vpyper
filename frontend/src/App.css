@@ -59,21 +59,21 @@ h2 { font-size: 15px; font-weight: 600 }
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  height: 44px;
+  height: 34px;
   padding-block: 0;
-  padding-inline: 12px 34px;
+  padding-inline: 10px 30px;
   line-height: normal;
 }
 .select-control > svg {
   justify-self: end;
   width: 14px;
   height: 14px;
-  margin-inline-end: 11px;
+  margin-inline-end: 9px;
   color: var(--subtle);
   pointer-events: none;
 }
 .speed {
-  min-inline-size: 5.2rem;
+  min-inline-size: 4.5rem;
   text-align: center;
   text-align-last: center;
   font-variant-numeric: tabular-nums;

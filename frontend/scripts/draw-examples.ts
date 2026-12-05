@@ -21,7 +21,7 @@ for (let i = 0; i < 9800; i++) {
 await save('guilloche-rosette', 136, 136, [group(1, 'Indigo', '#203e78', 0.34, [path(rosette, true)])])
 
 // Inset rhombi and parallel strokes on three projected faces of a 3×3 cube.
-function face(origin: Point, u: Point, v: Point, stripeCount: number) {
+function face(origin: Point, u: Point, v: Point, stripeCount: number, continuous = true) {
   function xy(a: number, b: number): Point {
     return [origin[0] + a*u[0] + b*v[0], origin[1] + a*u[1] + b*v[1]]
   }
@@ -30,20 +30,41 @@ function face(origin: Point, u: Point, v: Point, stripeCount: number) {
     const inset = 0.013
     const l = col/3 + inset, r = (col+1)/3 - inset
     const t = row/3 + inset, b = (row+1)/3 - inset
-    lines.push(path([xy(l,t),xy(r,t),xy(r,b),xy(l,b)], true))
+    const A = xy(l,t), B = xy(r,t), C = xy(r,b), D = xy(l,b)
+    const vertical = (row + 2*col) % 3 === 1
+    if (!continuous) {
+      lines.push(path([A,B,C,D], true))
+      for (let k=1; k<=stripeCount; k++) {
+        const f = k/(stripeCount+1)
+        lines.push(path(vertical ? [xy(l+(r-l)*f,t),xy(l+(r-l)*f,b)] : [xy(l,t+(b-t)*f),xy(r,t+(b-t)*f)]))
+      }
+      continue
+    }
+    // One continuous stroke per tile: serpentine hatches whose connectors and
+    // closing outline pass lie on the tile border, so the plotted ink is the
+    // same set of segments as separate outline + hatch strokes.
+    const tile: Point[] = [A]
     for (let k=1; k<=stripeCount; k++) {
       const f = k/(stripeCount+1)
-      const vertical = (row + 2*col) % 3 === 1
-      lines.push(path(vertical ? [xy(l+(r-l)*f,t),xy(l+(r-l)*f,b)] : [xy(l,t+(b-t)*f),xy(r,t+(b-t)*f)]))
+      const P = vertical ? xy(l+(r-l)*f,t) : xy(l,t+(b-t)*f)
+      const Q = vertical ? xy(l+(r-l)*f,b) : xy(r,t+(b-t)*f)
+      tile.push(...(k%2 ? [P,Q] : [Q,P]))
     }
+    const odd = stripeCount%2 === 1
+    tile.push(...(vertical
+      ? (odd ? [C,B,A,D,C] : [B,C,D,A,B])
+      : (odd ? [C,D,A,B,C] : [D,C,B,A,D])))
+    lines.push(path(tile))
   }
   return lines
 }
-await save('woven-cube', 150, 150, [
-  group(1, 'Vermilion', '#bd492f', .43, face([75,14],[51,29.5],[-51,29.5],9)),
-  group(2, 'Ultramarine', '#2b4a8b', .47, face([24,43.5],[51,29.5],[0,59],12)),
-  group(3, 'Jade', '#167259', .43, face([75,73],[51,-29.5],[0,59],8)),
-])
+const cubeFaces = (continuous: boolean) => [
+  group(1, 'Vermilion', '#bd492f', .43, face([75,14],[51,29.5],[-51,29.5],9,continuous)),
+  group(2, 'Ultramarine', '#2b4a8b', .47, face([24,43.5],[51,29.5],[0,59],12,continuous)),
+  group(3, 'Jade', '#167259', .43, face([75,73],[51,-29.5],[0,59],8,continuous)),
+]
+await save('woven-cube', 150, 150, cubeFaces(true))
+await save('woven-cube-legacy', 150, 150, cubeFaces(false))
 
 // Contours of a synthetic landscape, stitched at shared grid edges.
 const nx=120, ny=84, step=1.5
