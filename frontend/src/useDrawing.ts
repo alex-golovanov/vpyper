@@ -21,10 +21,20 @@ function sourceKey(source: File | Example) {
     : 'example:' + source.id
 }
 
+const precomputed = import.meta.env.VITE_PRECOMPUTED === '1'
+
 async function fetchDrawing(source: File | Example, legacy: boolean, signal: AbortSignal): Promise<Drawing> {
   const isFile = source instanceof File
   const name = source.name
   if (!/\.svg$/i.test(name) && !(isFile && source.type === 'image/svg+xml')) throw new Error('Choose an SVG file to preview.')
+  if (precomputed) {
+    if (isFile) throw new Error('Uploads need the optimizer service. The published preview plays the built-in examples; run the workspace locally to plot your own SVG.')
+    const res = await fetch((import.meta.env.VITE_API_BASE ?? '') + '/precomputed/' + source.id + '.' + (legacy ? 'lines' : 'continuous') + '.json', { signal })
+    if (!res.ok) throw new Error('The sample drawing could not be opened.')
+    const data = await res.json()
+    if (!data.paths?.length || !data.meta?.layers || !data.optimizedSvg) throw new Error('The optimizer returned an incomplete drawing.')
+    return data
+  }
   let contents: Blob
   if (isFile) contents = source
   else {

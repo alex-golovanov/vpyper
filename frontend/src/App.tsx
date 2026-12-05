@@ -46,8 +46,11 @@ export default function App({ layout = 'worktable' }: { layout?: Layout }) {
   const current = examples.find(example => example.id === job?.exampleId)
   const pendingExample = pending && 'id' in pending ? pending : undefined
   const title = current?.title ?? job?.name ?? 'Drawing'
+  const precomputed = import.meta.env.VITE_PRECOMPUTED === '1'
   const controls = <div className="file-actions">
-    <button className="open-file" onClick={() => file.current?.click()}><Icon name="upload" />Open SVG</button>
+    <button className="open-file" disabled={precomputed}
+      title={precomputed ? 'Uploads need the optimizer service; the published preview plays the built-in examples.' : undefined}
+      onClick={() => file.current?.click()}><Icon name="upload" />Open SVG</button>
     <button disabled={!job || !!pending} onClick={() => job && download(job)}><Icon name="download" />Export SVG</button>
   </div>
   const library = <Library active={job?.exampleId ?? null} pending={pendingExample?.id} choose={open} />
@@ -67,7 +70,7 @@ export default function App({ layout = 'worktable' }: { layout?: Layout }) {
 
   return <main className="edition" data-layout={layout} onDragOver={event => event.preventDefault()}
     onDragEnter={event => {
-      if (event.dataTransfer.types.includes('Files')) {
+      if (!precomputed && event.dataTransfer.types.includes('Files')) {
         event.preventDefault()
         dragDepth.current++
         setDragging(true)
@@ -79,6 +82,7 @@ export default function App({ layout = 'worktable' }: { layout?: Layout }) {
       event.preventDefault()
       dragDepth.current = 0
       setDragging(false)
+      if (precomputed) return
       const dropped = event.dataTransfer.files[0]
       if (dropped) void open(dropped)
     }}>
