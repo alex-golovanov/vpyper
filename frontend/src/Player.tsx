@@ -177,8 +177,11 @@ export default function Player({ job, notice, foldDetails = false, liftSeconds, 
               {[0.25, 0.5, 1, 2, 4].map(s => <option value={s} key={s}>{s}×</option>)}
             </SelectControl>
           </div>
-          <span className="position"><i className={'state-dot ' + (current.ink ? '' : 'up')} />{fraction === 1 ? 'Complete' : current.ink ? 'Pen down' : 'Pen up'}
-            <span className="stroke-number mono"> · {current.stroke + 1}/{drawing.paths.length}</span></span>
+          <span className="position">
+            <span className="state"><i className={'state-dot ' + (current.ink ? '' : 'up')} />{fraction === 1 ? 'Complete' : current.ink ? 'Pen down' : 'Pen up'}</span>
+            <span className="position-sep" aria-hidden="true">·</span>
+            <span className="stroke-number mono">{current.stroke + 1}/{drawing.paths.length}</span>
+          </span>
         </div>
       </div>
     </section>
