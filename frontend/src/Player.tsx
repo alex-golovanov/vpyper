@@ -89,6 +89,16 @@ export default function Player({ job, notice, foldDetails = false, liftSeconds, 
     return () => window.removeEventListener('keydown', key)
   }, [toggle])
 
+  useEffect(() => {
+    const release = () => document.body.classList.remove('scrubbing')
+    window.addEventListener('pointerup', release)
+    window.addEventListener('pointercancel', release)
+    return () => {
+      window.removeEventListener('pointerup', release)
+      window.removeEventListener('pointercancel', release)
+    }
+  }, [])
+
   function scrub(next: number) {
     setPlaying(false)
     seek(next)
@@ -165,7 +175,8 @@ export default function Player({ job, notice, foldDetails = false, liftSeconds, 
           </div>
           <input aria-label="Playback position" className="scrubber" type="range" min="0" max="10000" step="1"
             value={Math.round(fraction * 10000)} aria-valuetext={`${drawingTime} of ${clock(duration)}, stroke ${current.stroke + 1}`}
-            onPointerDown={() => setPlaying(false)} onChange={event => scrub(Number(event.target.value) / 10000)} />
+            onPointerDown={() => { setPlaying(false); document.body.classList.add('scrubbing') }}
+            onChange={event => scrub(Number(event.target.value) / 10000)} />
         </div>
         <div className="transport-foot">
           <div className="controls">
