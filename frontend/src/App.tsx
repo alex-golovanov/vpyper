@@ -48,9 +48,7 @@ export default function App({ layout = 'worktable' }: { layout?: Layout }) {
   const title = current?.title ?? job?.name ?? 'Drawing'
   const precomputed = import.meta.env.VITE_PRECOMPUTED === '1'
   const controls = <div className="file-actions">
-    <button className="open-file" disabled={precomputed}
-      title={precomputed ? 'Uploads need the optimizer service; the published preview plays the built-in examples.' : undefined}
-      onClick={() => file.current?.click()}><Icon name="upload" />Open SVG</button>
+    {!precomputed && <button className="open-file" onClick={() => file.current?.click()}><Icon name="upload" />Open SVG</button>}
     <button disabled={!job || !!pending} onClick={() => job && download(job)}><Icon name="download" />Export SVG</button>
   </div>
   const library = <Library active={job?.exampleId ?? null} pending={pendingExample?.id} choose={open} />
@@ -59,7 +57,7 @@ export default function App({ layout = 'worktable' }: { layout?: Layout }) {
       const sample = examples.find(example => example.id === event.target.value)
       if (sample) void open(sample)
     }}>
-      <option value="" disabled>Uploaded SVG</option>
+      {!precomputed && <option value="" disabled>Uploaded SVG</option>}
       {examples.map(example => <option key={example.id} value={example.id}>{example.title}</option>)}
     </SelectControl>
   </label>
