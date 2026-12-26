@@ -11,8 +11,8 @@ const duration = 20
 const clock = (seconds: number) => '0:' + seconds.toFixed(1).padStart(4, '0')
 const pageLabel = (units: number) => Number(mm(units).toFixed(1)).toString()
 
-export default function Player({ job, notice, foldDetails = false, liftSeconds, onLiftSeconds, onTechnique, other }: {
-  job: Job; notice?: ReactNode; foldDetails?: boolean
+export default function Player({ job, scope, notice, foldDetails = false, liftSeconds, onLiftSeconds, onTechnique, other }: {
+  job: Job; scope?: HTMLElement; notice?: ReactNode; foldDetails?: boolean
   liftSeconds: number; onLiftSeconds: (value: number) => void; onTechnique: (legacy: boolean) => void
   other?: Drawing | null
 }) {
@@ -85,19 +85,21 @@ export default function Player({ job, notice, foldDetails = false, liftSeconds, 
       event.preventDefault()
       toggle()
     }
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  }, [toggle])
+    const target = scope ?? document.body
+    target.addEventListener('keydown', key)
+    return () => target.removeEventListener('keydown', key)
+  }, [scope, toggle])
 
   useEffect(() => {
-    const release = () => document.body.classList.remove('scrubbing')
+    const release = () => (scope ?? document.body).classList.remove('scrubbing')
     window.addEventListener('pointerup', release)
     window.addEventListener('pointercancel', release)
     return () => {
+      release()
       window.removeEventListener('pointerup', release)
       window.removeEventListener('pointercancel', release)
     }
-  }, [])
+  }, [scope])
 
   function scrub(next: number) {
     setPlaying(false)
@@ -175,7 +177,7 @@ export default function Player({ job, notice, foldDetails = false, liftSeconds, 
           </div>
           <input aria-label="Playback position" className="scrubber" type="range" min="0" max="10000" step="1"
             value={Math.round(fraction * 10000)} aria-valuetext={`${drawingTime} of ${clock(duration)}, stroke ${current.stroke + 1}`}
-            onPointerDown={() => { setPlaying(false); document.body.classList.add('scrubbing') }}
+            onPointerDown={() => { setPlaying(false); (scope ?? document.body).classList.add('scrubbing') }}
             onChange={event => scrub(Number(event.target.value) / 10000)} />
         </div>
         <div className="transport-foot">

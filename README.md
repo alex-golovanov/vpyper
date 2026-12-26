@@ -23,6 +23,21 @@ Open [the workspace](http://127.0.0.1:5005). The command builds the frontend and
 - The statistics band below the transport is a static versus scoreboard: continuous strokes on the left, the original line-by-line construction on the right, each with its estimated plot time (drawing at 30 mm/s plus travel at 60 mm/s plus one pen-lift cost per stroke), a lift-count pill and draw/travel pills. Columns are centered; the winning time and the saving pill in the middle are green. The technique switch and the adjustable pen-lift cost (default 2 s) live in the Drawing details sidebar; the segmented switch selects what the bed plays and Export writes. Both variants are optimized once and cached — the second in the background — so flipping is instant and keeps the playhead. For the Woven cube the techniques swap between the two bundled artworks; for any drawing they toggle the optimizer’s line merging (`?merge=0`).
 - Export SVG saves the optimized document used for the preview, including its page size and pen layers. Load it in your plotter software. SVG backgrounds may become plotted outlines, as in the Desmos example.
 
+## Embedded drawing player
+
+Run `bun run --cwd frontend --bun build:embed` to create `frontend/dist/embed/`.
+This build uses the bundled examples and needs no optimization service. Keep the
+assets alongside `index.js` and include `style.css` inside the host’s shadow root.
+The host build resolves React 19 and React DOM 19 and supplies Archivo Variable
+and Recursive Variable.
+
+Call `mount(container, { url, onSearch, onActions, onError })` with a fresh
+container in the shadow root and a copy of the page URL. Use `onSearch` to
+replace the current query. Bind the export button to the action's
+`disabled` and `run` fields. Set `data-theme` on the container to override the
+system theme. Call `destroy()` on the returned instance when leaving the page.
+See the [entry point](frontend/src/embed.tsx) for the interface.
+
 ## Development
 
 FastAPI serves raw and multipart uploads at `POST /optimize` and `POST /api/optimize`. For Vite hot reload, run the Python service on port 5005 and run `VITE_API_BASE='' bun run --bun dev` in `frontend/`. Vite proxies same-origin API requests to Python.

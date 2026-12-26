@@ -1,11 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { examples } from './examples'
 import type { Example } from './examples'
 import Icon from './Icon'
 import Player from './Player'
 import PlotInkFilters from './PlotInkFilters'
 import SelectControl from './SelectControl'
-import { useDrawing, download } from './useDrawing'
+import { useDrawing, download, type DrawingHost } from './useDrawing'
 import './theme.css'
 import './index.css'
 import './App.css'
@@ -35,9 +35,16 @@ function Library({ active, pending, choose }: { active: string | null; pending?:
   </section>
 }
 
-export default function App({ layout = 'worktable' }: { layout?: Layout }) {
+export default function App({ layout = 'worktable', host }: { layout?: Layout; host?: DrawingHost }) {
+  const Container = host ? 'div' : 'main'
   const opening = examples.find(example => example.id === openingDrawing[layout])!
-  const { job, open, pending, error, setTechnique, variants } = useDrawing(opening)
+  const { job, open, pending, error, setTechnique, variants } = useDrawing(opening, host)
+  useEffect(() => {
+    host?.onActions([{
+      id: 'export', label: 'Export SVG', disabled: !job || !!pending,
+      run: () => { if (job && !pending) download(job) },
+    }])
+  }, [host, job, pending])
   const file = useRef<HTMLInputElement>(null)
   const dragDepth = useRef(0)
   const [dragging, setDragging] = useState(false)
@@ -68,7 +75,7 @@ export default function App({ layout = 'worktable' }: { layout?: Layout }) {
     ? <p className="plot-notice" role="status">Opening {pending.name}…</p>
     : error && <p className="plot-notice" role="alert">{error}{job && ' The previous drawing is still open.'}</p>
 
-  return <main className="edition" data-layout={layout} onDragOver={event => event.preventDefault()}
+  return <Container className="edition" data-layout={layout} tabIndex={host ? -1 : undefined} onDragOver={event => event.preventDefault()}
     onDragEnter={event => {
       if (!precomputed && event.dataTransfer.types.includes('Files')) {
         event.preventDefault()
@@ -92,16 +99,16 @@ export default function App({ layout = 'worktable' }: { layout?: Layout }) {
       event.target.value = ''
       if (selected) void open(selected)
     }} />
-    <header className="edition-header">
+    {!host && <header className="edition-header">
       <div className="tool-name"><PenMark />{layout === 'reader' ? <span>Pen plotter</span> : <h1>Pen plotter</h1>}</div>
       {layout === 'reader' ? picker : controls}
-    </header>
+    </header>}
     <div className="edition-body">
       {layout === 'cabinet' && library}
       <section className="active-print" aria-label="Active drawing">
         <div className="print-heading">{layout === 'reader' ? <h1>{title}</h1> : <h2 className={current ? 'example-title' : undefined}>{title}</h2>}
           {layout === 'worktable' ? <div className="quick-picker">{picker}</div> : current && <p>{current.description}</p>}</div>
-        {job ? <Player key={job.name + '|' + (job.exampleId ?? 'upload')} job={job} foldDetails={layout !== 'worktable'} notice={notice}
+        {job ? <Player scope={host?.container} key={job.name + '|' + (job.exampleId ?? 'upload')} job={job} foldDetails={layout !== 'worktable'} notice={notice}
             liftSeconds={liftSeconds} onLiftSeconds={setLiftSeconds} onTechnique={setTechnique} other={other} />
           : <div className="workbench"><div className="preview"><div className="bed">{notice}</div></div></div>}
       </section>
@@ -109,5 +116,5 @@ export default function App({ layout = 'worktable' }: { layout?: Layout }) {
       {layout === 'worktable' && library}
     </div>
     {dragging && <div className="drop-overlay">Drop SVG to preview</div>}
-  </main>
+  </Container>
 }
